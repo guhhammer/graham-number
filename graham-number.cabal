@@ -12,6 +12,7 @@ author:             guhhammer
 category:           Math
 build-type:         Simple
 extra-doc-files:    CHANGELOG.md
+                    README.md
 
 common warnings
     ghc-options: -Wall
