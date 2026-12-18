@@ -15,6 +15,10 @@ even @g1@ is far out of reach of any computer.
 -}
 module Main (main) where
 
+import Control.Monad (when)
+import System.IO (hSetEncoding, stdin, stdout, utf8)
+import Text.Read (readMaybe)
+
 -- ---------------------------------------------------------------------
 -- The rough draft
 -- ---------------------------------------------------------------------
@@ -67,7 +71,7 @@ module Main (main) where
 -- All three inputs must be at least 1. With a height or arrow count below
 -- 1 the recursion steps past the stopping cases and never ends; with a
 -- base below 1 a later step can produce a height of 0 (0 ↑↑↑ 2 = 0 ↑↑ 0)
--- or a negative exponent.
+-- or a negative exponent. 'main' rejects such inputs.
 graham_number :: Integer -> Int -> Integer -> Integer
 graham_number a 1 b = a ^ b                       -- rule 2
 graham_number a _ 1 = a                           -- rule 1
@@ -78,16 +82,35 @@ graham_number a n b =                             -- rule 3
     let !previous = graham_number a n (b - 1)
     in graham_number a (n - 1) previous
 
+-- | Writes the arrows the way the notation does: up to four arrows are
+-- drawn out (@↑↑↑@), more are written as a power (@↑^7@).
+arrows :: Int -> String
+arrows n
+    | n <= 4    = replicate n '↑'
+    | otherwise = "↑^" ++ show n
+
+-- | Asks until the answer is a whole number of 1 or more.
+askPositive :: (Read a, Ord a, Num a) => String -> IO a
+askPositive prompt = do
+    putStrLn prompt
+    answer <- getLine
+    case readMaybe answer of
+        Just x | x >= 1 -> pure x
+        _ -> do
+            putStrLn "Please type a whole number, 1 or more."
+            askPositive prompt
+
 main :: IO ()
 main = do
-    putStrLn "Enter base:"
-    a <- readLn :: IO Integer
+    -- The arrows are Unicode: print them as UTF-8 whatever the locale says.
+    mapM_ (`hSetEncoding` utf8) [stdin, stdout]
+    putStrLn "Knuth's up-arrow notation: a ↑ⁿ b"
 
-    putStrLn "Enter number of arrows:"
-    n <- readLn :: IO Int
+    a <- askPositive "Enter base:"
+    n <- askPositive "Enter number of arrows:"
+    b <- askPositive "Enter height:"
 
-    putStrLn "Enter height:"
-    b <- readLn :: IO Integer
-
-    let x = graham_number a n b
-    print x
+    let result = show (graham_number a n b)
+    putStrLn (show a ++ " " ++ arrows n ++ " " ++ show b ++ " = " ++ result)
+    when (length result > 20) $
+        putStrLn ("(" ++ show (length result) ++ " digits)")

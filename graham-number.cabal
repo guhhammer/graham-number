@@ -1,6 +1,6 @@
 cabal-version:      3.14
 name:               graham-number
-version:            0.1.0.0
+version:            0.1.1.0
 synopsis:           Knuth's up-arrow notation, the building block of Graham's number
 description:
     Reads a base, a number of arrows and a height from stdin and prints

@@ -28,9 +28,9 @@ A statically linked Linux x86-64 binary is on the
 extra libraries.
 
 ```sh
-sha256sum -c graham-number-0.1.0.0-linux-x86_64.sha256
-chmod +x graham-number-0.1.0.0-linux-x86_64
-./graham-number-0.1.0.0-linux-x86_64
+sha256sum -c graham-number-0.1.1.0-linux-x86_64.sha256
+chmod +x graham-number-0.1.1.0-linux-x86_64
+./graham-number-0.1.1.0-linux-x86_64
 ```
 
 ## Build from source
@@ -49,18 +49,22 @@ ghc -O app/Main.hs -o graham-number
 
 ## Usage
 
-The program asks for three numbers, one per line:
+The program asks for three whole numbers of 1 or more, one per line, and
+asks again if an answer isn't one:
 
 ```
 $ ./graham-number
+Knuth's up-arrow notation: a ↑ⁿ b
 Enter base:
 3
 Enter number of arrows:
 2
 Enter height:
 3
-7625597484987
+3 ↑↑ 3 = 7625597484987
 ```
+
+Results longer than 20 digits also get a digit count.
 
 Some more results:
 
@@ -76,18 +80,16 @@ Some more results:
 - **The results get huge very quickly.** `3 ↑↑ 4` has about 3.6 trillion
   digits, and `2 ↑↑↑↑ 3` is far bigger than that. Inputs like these run
   until memory runs out. Press `Ctrl+C` to stop.
-- **Arrows and height must be at least 1.** With 0 or a negative number,
-  the recursion never reaches its stopping case, so the program may never
-  finish.
+- **Every input must be 1 or more.** Below that the recursion can skip
+  its stopping cases and never end, so the program asks again instead.
 
 ## The rough draft
 
-The commented-out `graham` function at the top of `app/Main.hs` is the
-first sketch of the idea, kept on purpose. It uses the same recursion, but
-it added 1 to the arrow count in a wrapper function. The working
-`graham_number` below it takes the arrow count as it is, has a type
-signature, and evaluates each intermediate result right away with a bang
-pattern (`let !previous = …`).
+`app/Main.hs` keeps the first sketch of the idea as a commented walkthrough.
+It goes through the three rules of the notation one at a time and explains
+why the draft's wrapper, which added 1 to the arrow count, was dropped. Then
+`graham_number` shows the final version, with 2 ↑↑ 3 worked out step by
+step. Start there if you want to see how the recursion works.
 
 ## License
 
