@@ -1,4 +1,4 @@
-# Revision history for test1
+# Revision history for graham-number
 
 ## 0.1.0.0 -- YYYY-mm-dd
 
